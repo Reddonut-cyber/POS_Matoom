@@ -47,7 +47,7 @@ css/style.css       สไตล์ (responsive + print)
 js/promptpay.js     สร้าง payload พร้อมเพย์ EMVCo + CRC16
 js/store.js         อ่าน/เขียน localStorage, ข้อมูลตัวอย่าง
 js/app.js           ตรรกะแอปทั้งหมด
-js/vendor/qrcode.js qrcode-generator (MIT, Kazuhiko Arase)
+js/vendor/qrcode.min.js qrcode-generator 1.4.4 ย่อขนาดแล้ว (MIT, Kazuhiko Arase)
 .github/workflows   deploy ขึ้น GitHub Pages อัตโนมัติทุกครั้งที่ push main
 ```
 
