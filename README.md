@@ -3,7 +3,9 @@
 ระบบขายหน้าร้าน (POS) ที่ทำงานในเบราว์เซอร์ล้วน ๆ ไม่ต้องมี server
 คิดเงิน รับชำระด้วยเงินสดหรือ **QR พร้อมเพย์** (มาตรฐาน Thai QR / EMVCo) ที่ล็อกยอดเงินให้ลูกค้าสแกนจ่ายด้วยแอปธนาคารใดก็ได้ เงินเข้าบัญชีพร้อมเพย์ของร้านโดยตรง
 
-**เว็บ:** https://reddonut-cyber.github.io/POS_Matoom/
+**เว็บ:** https://pos-matoom.vercel.app (Vercel)
+
+> GitHub Pages สำรองที่ https://reddonut-cyber.github.io/POS_Matoom/ จะใช้ได้เมื่อ repo เป็น public (แผนฟรีของ GitHub ไม่รองรับ Pages บน repo private)
 
 ## ฟีเจอร์
 
@@ -53,4 +55,6 @@ js/vendor/qrcode.min.js qrcode-generator 1.4.4 ย่อขนาดแล้ว
 
 ## Deploy
 
-push ขึ้น `main` แล้ว GitHub Actions จะ deploy ไป GitHub Pages ให้เอง (ครั้งแรก workflow จะเปิดใช้ Pages ให้อัตโนมัติ ถ้าไม่สำเร็จให้ไปที่ Settings → Pages → Source: **GitHub Actions**)
+**Vercel (ใช้อยู่ตอนนี้)** — โปรเจกต์ `pos-matoom` ในบัญชี Vercel ของ Matoom, deploy แบบอัปโหลดไฟล์ตรง ถ้าแก้โค้ดแล้วอยากให้ขึ้นเว็บอัตโนมัติทุกครั้งที่ push ให้ไปที่ Vercel → Project → Settings → Git แล้วเชื่อมกับ repo นี้ (บัญชี GitHub ที่เชื่อม Vercel ต้องเข้าถึง `Reddonut-cyber/POS_Matoom` ได้)
+
+**GitHub Pages (สำรอง)** — มี workflow `.github/workflows/pages.yml` พร้อมแล้ว จะทำงานเมื่อ repo เป็น public: push ขึ้น `main` แล้ว Actions จะ deploy ให้เอง (ครั้งแรก workflow จะเปิดใช้ Pages ให้อัตโนมัติ ถ้าไม่สำเร็จให้ไปที่ Settings → Pages → Source: **GitHub Actions**)
