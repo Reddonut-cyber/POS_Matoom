@@ -5,7 +5,7 @@
 
 **เว็บ:** https://pos-matoom.vercel.app (Vercel)
 
-> GitHub Pages สำรองที่ https://reddonut-cyber.github.io/POS_Matoom/ จะใช้ได้เมื่อ repo เป็น public (แผนฟรีของ GitHub ไม่รองรับ Pages บน repo private)
+**เว็บสำรอง (GitHub Pages):** https://reddonut-cyber.github.io/POS_Matoom/ — deploy อัตโนมัติทุกครั้งที่ push ขึ้น `main`
 
 ## ฟีเจอร์
 
@@ -57,4 +57,4 @@ js/vendor/qrcode.min.js qrcode-generator 1.4.4 ย่อขนาดแล้ว
 
 **Vercel (ใช้อยู่ตอนนี้)** — โปรเจกต์ `pos-matoom` ในบัญชี Vercel ของ Matoom, deploy แบบอัปโหลดไฟล์ตรง ถ้าแก้โค้ดแล้วอยากให้ขึ้นเว็บอัตโนมัติทุกครั้งที่ push ให้ไปที่ Vercel → Project → Settings → Git แล้วเชื่อมกับ repo นี้ (บัญชี GitHub ที่เชื่อม Vercel ต้องเข้าถึง `Reddonut-cyber/POS_Matoom` ได้)
 
-**GitHub Pages (สำรอง)** — มี workflow `.github/workflows/pages.yml` พร้อมแล้ว จะทำงานเมื่อ repo เป็น public: push ขึ้น `main` แล้ว Actions จะ deploy ให้เอง (ครั้งแรก workflow จะเปิดใช้ Pages ให้อัตโนมัติ ถ้าไม่สำเร็จให้ไปที่ Settings → Pages → Source: **GitHub Actions**)
+**GitHub Pages (สำรอง, อัตโนมัติ)** — workflow `.github/workflows/pages.yml` จะ deploy ทุกครั้งที่ push ขึ้น `main` (repo ต้องเป็น public) ถ้า Actions ล้มเหลวให้เช็ก Settings → Pages → Source: **GitHub Actions**
