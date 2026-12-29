@@ -14,20 +14,19 @@
     promptpayType: 'phone',
     promptpayId: '',
     receiptFooter: 'ขอบคุณที่อุดหนุนค่ะ',
-    showEmoji: true,
   };
 
   const DEMO_PRODUCTS = [
-    { name: 'กาแฟเย็น', price: 45, category: 'เครื่องดื่ม', emoji: '🧋' },
-    { name: 'ชาไทยเย็น', price: 40, category: 'เครื่องดื่ม', emoji: '🥤' },
-    { name: 'โกโก้เย็น', price: 45, category: 'เครื่องดื่ม', emoji: '🍫' },
-    { name: 'น้ำเปล่า', price: 10, category: 'เครื่องดื่ม', emoji: '💧' },
-    { name: 'ข้าวกะเพราหมูสับ', price: 60, category: 'อาหาร', emoji: '🍛' },
-    { name: 'ข้าวผัดหมู', price: 55, category: 'อาหาร', emoji: '🍚' },
-    { name: 'ผัดไทยกุ้งสด', price: 70, category: 'อาหาร', emoji: '🍜' },
-    { name: 'ไข่ดาว', price: 10, category: 'เพิ่มเติม', emoji: '🍳' },
-    { name: 'ขนมปังปิ้ง', price: 25, category: 'ของหวาน', emoji: '🍞' },
-    { name: 'บัวลอย', price: 35, category: 'ของหวาน', emoji: '🍡' },
+    { name: 'กาแฟเย็น', price: 45, category: 'เครื่องดื่ม' },
+    { name: 'ชาไทยเย็น', price: 40, category: 'เครื่องดื่ม' },
+    { name: 'โกโก้เย็น', price: 45, category: 'เครื่องดื่ม' },
+    { name: 'น้ำเปล่า', price: 10, category: 'เครื่องดื่ม' },
+    { name: 'ข้าวกะเพราหมูสับ', price: 60, category: 'อาหาร' },
+    { name: 'ข้าวผัดหมู', price: 55, category: 'อาหาร' },
+    { name: 'ผัดไทยกุ้งสด', price: 70, category: 'อาหาร' },
+    { name: 'ไข่ดาว', price: 10, category: 'เพิ่มเติม' },
+    { name: 'ขนมปังปิ้ง', price: 25, category: 'ของหวาน' },
+    { name: 'บัวลอย', price: 35, category: 'ของหวาน' },
   ];
 
   function load(key, fallback) {

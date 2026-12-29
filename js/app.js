@@ -120,8 +120,7 @@
       const badge = !tracked ? '' :
         out ? '<span class="stock-badge is-out">หมด</span>' :
         `<span class="stock-badge ${p.stock <= LOW_STOCK ? 'is-low' : ''}">เหลือ ${p.stock}</span>`;
-      const visual = p.image ? `<img class="product-img" src="${esc(p.image)}" alt="">` :
-        (settings.showEmoji && p.emoji ? `<span class="product-emoji">${esc(p.emoji)}</span>` : '');
+      const visual = p.image ? `<img class="product-img" src="${esc(p.image)}" alt="">` : '';
       return `
       <button class="product-card ${out ? 'is-out' : ''}" data-id="${esc(p.id)}" ${out ? 'aria-disabled="true"' : ''}>
         ${badge}
@@ -238,14 +237,17 @@
   $('#cartBar').addEventListener('click', () => {
     $('#cartPanel').classList.toggle('is-open');
   });
-  // tapping outside the sheet on mobile closes it
+  // tapping outside the sheet on mobile closes it.
+  // Runs in the capture phase so the check happens before the cart's own click
+  // handler re-renders the lines (which would detach the tapped +/- button and
+  // make it look like a tap outside the sheet).
   document.addEventListener('click', (e) => {
     const panel = $('#cartPanel');
     if (!panel.classList.contains('is-open')) return;
     if (panel.contains(e.target) || $('#cartBar').contains(e.target)) return;
     if (document.querySelector('dialog[open]')) return;
     panel.classList.remove('is-open');
-  });
+  }, true);
 
   // ---------- payment ----------
   const payDialog = $('#payDialog');
@@ -501,7 +503,7 @@
       <thead><tr><th></th><th>ชื่อ</th><th>หมวดหมู่</th><th class="num">ราคา</th><th class="num">สต็อก</th><th>สถานะ</th><th></th></tr></thead>
       <tbody>${list.map((p) => `
         <tr class="${p.active === false ? 'is-inactive' : ''}" data-id="${esc(p.id)}">
-          <td>${p.image ? `<img class="thumb" src="${esc(p.image)}" alt="">` : `<span class="thumb-emoji">${esc(p.emoji || '')}</span>`}</td>
+          <td>${p.image ? `<img class="thumb" src="${esc(p.image)}" alt="">` : '<span class="thumb thumb-empty"></span>'}</td>
           <td>${esc(p.name)}</td>
           <td>${esc(p.category || '')}</td>
           <td class="num">${fmt(p.price)}</td>
@@ -561,7 +563,6 @@
     productForm.elements.name.value = p ? p.name : '';
     productForm.elements.price.value = p ? p.price : '';
     productForm.elements.category.value = p ? p.category || '' : '';
-    productForm.elements.emoji.value = p ? p.emoji || '' : '';
     productForm.elements.active.checked = p ? p.active !== false : true;
     productDialog.showModal();
     setTimeout(() => productForm.elements.name.focus(), 50);
@@ -591,7 +592,6 @@
       name: f.name.value.trim(),
       price: round2(f.price.value),
       category: f.category.value.trim(),
-      emoji: f.emoji.value.trim(),
       image: pendingImage,
       stock: f.stock.value.trim() === '' ? null : Math.max(0, Math.floor(Number(f.stock.value))),
       active: f.active.checked,
