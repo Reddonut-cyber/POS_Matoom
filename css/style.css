@@ -165,7 +165,8 @@ select.input { width: auto; }
 .cart-line { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 16px; border-bottom: 1px solid var(--surface-2); }
 .cart-line-name { font-weight: 500; }
 .cart-line-price { color: var(--muted); font-size: .875rem; }
-.cart-line-total { font-weight: 600; text-align: right; grid-row: 1 / span 2; align-self: center; }
+.cart-line > div:first-child { grid-column: 1; min-width: 0; }
+.cart-line-total { font-weight: 600; text-align: right; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .qty { display: inline-flex; align-items: center; gap: 2px; margin-top: 4px; }
 .qty button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-weight: 600; }
 .qty button:hover { background: var(--surface-2); }
