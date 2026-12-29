@@ -85,9 +85,14 @@
   $$('dialog [data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 
   // ---------- header ----------
+  const CARD_SIZES = ['sm', 'md', 'lg'];
+  function applyCardSize(size) {
+    document.body.dataset.cardSize = CARD_SIZES.includes(size) ? size : 'lg';
+  }
   function renderHeader() {
     $('#shopNameDisplay').textContent = settings.shopName || 'POS Matoom';
     document.title = (settings.shopName ? settings.shopName + ' — ' : '') + 'POS Matoom';
+    applyCardSize(settings.cardSize);
   }
 
   // ---------- catalog ----------
@@ -622,6 +627,8 @@
     f.receiptFooter.value = settings.receiptFooter || '';
     f.promptpayType.value = settings.promptpayType;
     f.promptpayId.value = settings.promptpayId || '';
+    f.cardSize.value = CARD_SIZES.includes(settings.cardSize) ? settings.cardSize : 'lg';
+    applyCardSize(settings.cardSize); // undo any unsaved preview
     $('#settingsMsg').textContent = '';
     $('#settingsMsg').className = 'msg';
   }
@@ -633,8 +640,11 @@
       receiptFooter: f.receiptFooter.value.trim(),
       promptpayType: f.promptpayType.value,
       promptpayId: f.promptpayId.value.replace(/\D/g, ''),
+      cardSize: CARD_SIZES.includes(f.cardSize.value) ? f.cardSize.value : 'lg',
     };
   }
+  // live preview while choosing; renderSettings() reverts it if not saved
+  settingsForm.elements.cardSize.addEventListener('change', (e) => applyCardSize(e.target.value));
   settingsForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const next = readSettingsForm();

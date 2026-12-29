@@ -14,6 +14,7 @@
     promptpayType: 'phone',
     promptpayId: '',
     receiptFooter: 'ขอบคุณที่อุดหนุนค่ะ',
+    cardSize: 'lg',                 // 'sm' | 'md' | 'lg' — product card size on the sell screen
   };
 
   const DEMO_PRODUCTS = [
