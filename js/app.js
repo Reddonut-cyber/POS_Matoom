@@ -114,12 +114,35 @@
       grid.innerHTML = `<div class="empty">${products.length ? 'ไม่พบสินค้า' : 'ยังไม่มีสินค้า ไปที่เมนู “สินค้า” เพื่อเพิ่ม'}</div>`;
       return;
     }
-    grid.innerHTML = list.map((p) => `
-      <button class="product-card" data-id="${esc(p.id)}">
-        ${settings.showEmoji && p.emoji ? `<span class="product-emoji">${esc(p.emoji)}</span>` : ''}
+    grid.innerHTML = list.map((p) => {
+      const tracked = hasStock(p);
+      const out = tracked && p.stock <= 0;
+      const badge = !tracked ? '' :
+        out ? '<span class="stock-badge is-out">หมด</span>' :
+        `<span class="stock-badge ${p.stock <= LOW_STOCK ? 'is-low' : ''}">เหลือ ${p.stock}</span>`;
+      const visual = p.image ? `<img class="product-img" src="${esc(p.image)}" alt="">` :
+        (settings.showEmoji && p.emoji ? `<span class="product-emoji">${esc(p.emoji)}</span>` : '');
+      return `
+      <button class="product-card ${out ? 'is-out' : ''}" data-id="${esc(p.id)}" ${out ? 'aria-disabled="true"' : ''}>
+        ${badge}
+        ${visual}
         <span class="product-name">${esc(p.name)}</span>
         <span class="product-price">${fmt(p.price)}</span>
-      </button>`).join('');
+      </button>`;
+    }).join('');
+  }
+
+  // ---------- stock helpers ----------
+  const LOW_STOCK = 5;
+  function hasStock(p) { return p && p.stock !== null && p.stock !== undefined && p.stock !== '' && Number.isFinite(Number(p.stock)); }
+  function inCart(id) { const l = cart.find((x) => x.id === id); return l ? l.qty : 0; }
+  // true if one more unit of product p can be added to the cart
+  function canAddOne(p) {
+    if (!hasStock(p)) return true;
+    return inCart(p.id) + 1 <= Number(p.stock);
+  }
+  function stockWarn(p) {
+    toast(hasStock(p) && p.stock <= 0 ? `“${p.name}” หมดสต็อก` : `“${p.name}” เหลือในสต็อก ${p.stock} ชิ้น`);
   }
 
   $('#categoryChips').addEventListener('click', (e) => {
@@ -138,6 +161,7 @@
   function addToCart(id) {
     const p = products.find((x) => x.id === id);
     if (!p) return;
+    if (!canAddOne(p)) { stockWarn(p); return; }
     const line = cart.find((l) => l.id === id);
     if (line) line.qty += 1;
     else cart.push({ id: p.id, name: p.name, price: Number(p.price), qty: 1 });
@@ -146,6 +170,10 @@
   function changeQty(id, delta) {
     const line = cart.find((l) => l.id === id);
     if (!line) return;
+    if (delta > 0) {
+      const p = products.find((x) => x.id === id);
+      if (p && !canAddOne(p)) { stockWarn(p); return; }
+    }
     line.qty += delta;
     if (line.qty <= 0) cart = cart.filter((l) => l.id !== id);
     renderCart();
@@ -328,7 +356,7 @@
       id: Store.uid(),
       no: nextBillNo(now),
       at: now.toISOString(),
-      items: cart.map((l) => ({ name: l.name, price: l.price, qty: l.qty })),
+      items: cart.map((l) => ({ id: l.id, name: l.name, price: l.price, qty: l.qty })),
       subtotal: t.subtotal,
       discount: t.discount,
       total: t.total,
@@ -339,7 +367,20 @@
     };
     sales.push(sale);
     Store.saveSales(sales);
+    adjustStock(sale.items, -1);
     return sale;
+  }
+  // direction -1 = sold (deduct), +1 = voided (return to stock)
+  function adjustStock(items, direction) {
+    let touched = false;
+    items.forEach((i) => {
+      if (!i.id) return;
+      const p = products.find((x) => x.id === i.id);
+      if (!p || !hasStock(p)) return;
+      p.stock = Math.max(0, Number(p.stock) + direction * i.qty);
+      touched = true;
+    });
+    if (touched) { Store.saveProducts(products); renderCatalog(); renderProducts(); }
   }
 
   // ---------- receipt ----------
@@ -380,6 +421,7 @@
         if (!ok) return;
         sale.voided = true;
         Store.saveSales(sales);
+        adjustStock(sale.items, +1);
         renderHistory();
         toast('ยกเลิกบิลแล้ว');
       });
@@ -456,13 +498,14 @@
     if (!products.length) { box.innerHTML = '<div class="empty">ยังไม่มีสินค้า กด “+ เพิ่มสินค้า”</div>'; return; }
     const list = [...products].sort((a, b) => (a.category || '').localeCompare(b.category || '', 'th') || a.name.localeCompare(b.name, 'th'));
     box.innerHTML = `<table>
-      <thead><tr><th></th><th>ชื่อ</th><th>หมวดหมู่</th><th class="num">ราคา</th><th>สถานะ</th><th></th></tr></thead>
+      <thead><tr><th></th><th>ชื่อ</th><th>หมวดหมู่</th><th class="num">ราคา</th><th class="num">สต็อก</th><th>สถานะ</th><th></th></tr></thead>
       <tbody>${list.map((p) => `
         <tr class="${p.active === false ? 'is-inactive' : ''}" data-id="${esc(p.id)}">
-          <td>${esc(p.emoji || '')}</td>
+          <td>${p.image ? `<img class="thumb" src="${esc(p.image)}" alt="">` : `<span class="thumb-emoji">${esc(p.emoji || '')}</span>`}</td>
           <td>${esc(p.name)}</td>
           <td>${esc(p.category || '')}</td>
           <td class="num">${fmt(p.price)}</td>
+          <td class="num stock-cell ${hasStock(p) ? (p.stock <= 0 ? 'is-out' : p.stock <= LOW_STOCK ? 'is-low' : '') : ''}">${hasStock(p) ? (p.stock <= 0 ? 'หมด' : p.stock) : '<span class="muted">—</span>'}</td>
           <td>${p.active === false ? 'ซ่อน' : 'แสดง'}</td>
           <td class="actions">
             <button class="btn btn-ghost btn-sm" data-act="edit">แก้ไข</button>
@@ -473,8 +516,46 @@
   }
   const productDialog = $('#productDialog');
   const productForm = $('#productForm');
+  let pendingImage = null; // data URL of the image chosen in the open form, or null
+  function setImagePreview(dataUrl) {
+    pendingImage = dataUrl || null;
+    const box = $('#productImgPreview');
+    box.innerHTML = pendingImage ? `<img src="${esc(pendingImage)}" alt="">` : '<span class="muted">ไม่มีรูป</span>';
+    $('#productImgRemove').hidden = !pendingImage;
+  }
+  // Shrink the chosen photo to a small JPEG so many products fit in localStorage.
+  function shrinkImage(file, maxSide = 320) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('อ่านไฟล์รูปไม่ได้')); };
+      img.src = url;
+    });
+  }
+  $('#productImgInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try { setImagePreview(await shrinkImage(file)); }
+    catch (err) { toast(err.message || 'อ่านไฟล์รูปไม่ได้'); }
+  });
+  $('#productImgRemove').addEventListener('click', () => setImagePreview(null));
   function openProductForm(p) {
     productForm.reset();
+    setImagePreview(p ? p.image : null);
+    productForm.elements.stock.value = p && hasStock(p) ? p.stock : '';
     $('#productFormTitle').textContent = p ? 'แก้ไขสินค้า' : 'เพิ่มสินค้า';
     productForm.elements.id.value = p ? p.id : '';
     productForm.elements.name.value = p ? p.name : '';
@@ -511,17 +592,23 @@
       price: round2(f.price.value),
       category: f.category.value.trim(),
       emoji: f.emoji.value.trim(),
+      image: pendingImage,
+      stock: f.stock.value.trim() === '' ? null : Math.max(0, Math.floor(Number(f.stock.value))),
       active: f.active.checked,
     };
     if (!data.name || !(data.price >= 0)) return;
+    if (data.stock !== null && !Number.isFinite(data.stock)) data.stock = null;
+    const before = JSON.stringify(products);
     if (f.id.value) {
       const p = products.find((x) => x.id === f.id.value);
       Object.assign(p, data);
       cart.forEach((l) => { if (l.id === p.id) { l.name = p.name; l.price = p.price; } });
+      if (hasStock(p) && inCart(p.id) > p.stock) cart = cart.filter((l) => l.id !== p.id);
     } else {
       products.push({ id: Store.uid(), ...data });
     }
-    Store.saveProducts(products);
+    try { Store.saveProducts(products); }
+    catch (err) { products = JSON.parse(before); toast(err.message); return; }
     productDialog.close();
     renderProducts(); renderCatalog(); renderCart();
     toast('บันทึกสินค้าแล้ว');

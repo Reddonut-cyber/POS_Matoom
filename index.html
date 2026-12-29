@@ -239,6 +239,18 @@
     <label class="field"><span>ราคา (บาท)</span><input name="price" class="input" type="number" min="0" step="0.01" inputmode="decimal" required></label>
     <label class="field"><span>หมวดหมู่</span><input name="category" class="input" list="categoryList" maxlength="30" placeholder="เช่น เครื่องดื่ม"><datalist id="categoryList"></datalist></label>
     <label class="field"><span>ไอคอน (อีโมจิ)</span><input name="emoji" class="input" maxlength="4" placeholder="🍜"></label>
+    <div class="field">
+      <span>รูปสินค้า</span>
+      <div class="img-field">
+        <div id="productImgPreview" class="img-preview" aria-live="polite"><span class="muted">ไม่มีรูป</span></div>
+        <div class="img-field-actions">
+          <label class="btn btn-ghost btn-sm">เลือกรูป / ถ่ายรูป<input id="productImgInput" type="file" accept="image/*" hidden></label>
+          <button type="button" id="productImgRemove" class="btn btn-ghost btn-sm" hidden>ลบรูป</button>
+          <small class="muted">รูปจะถูกย่อให้เล็กอัตโนมัติ</small>
+        </div>
+      </div>
+    </div>
+    <label class="field"><span>สต็อก (ชิ้น) <small class="muted">— เว้นว่างถ้าไม่นับสต็อก</small></span><input name="stock" class="input" type="number" min="0" step="1" inputmode="numeric" placeholder="ไม่นับสต็อก"></label>
     <label class="check"><input name="active" type="checkbox" checked> แสดงในหน้าขาย</label>
     <div class="dialog-actions">
       <button type="button" class="btn btn-ghost" data-close>ยกเลิก</button>

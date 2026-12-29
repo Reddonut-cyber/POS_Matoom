@@ -40,7 +40,14 @@
     }
   }
   function save(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {
+      if (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)) {
+        throw new Error('พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม ลองลบรูปสินค้าบางรายการหรือสำรองแล้วล้างประวัติเก่า');
+      }
+      throw e;
+    }
   }
   function uid() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
