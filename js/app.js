@@ -261,6 +261,7 @@
     const t = totals();
     $('#payTotal').textContent = fmt(t.total);
     $('#cashReceived').value = '';
+    $('#payNote').value = '';
     setPayMethod('cash');
     renderQuickCash(t.total);
     renderCashChange();
@@ -301,6 +302,13 @@
     $('#confirmPayBtn').disabled = payMethod === 'cash' && received < t.total;
   }
   $('#cashReceived').addEventListener('input', renderCashChange);
+  // Enter in the note field confirms the payment, like finishing a form
+  $('#payNote').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const btn = $('#confirmPayBtn');
+    if (!btn.disabled) btn.click();
+  });
 
   function renderQr() {
     const t = totals();
@@ -370,6 +378,7 @@
       method,                          // 'cash' | 'promptpay'
       received: round2(received),
       change: method === 'cash' ? round2(received - t.total) : 0,
+      note: $('#payNote').value.trim(),
       voided: false,
     };
     sales.push(sale);
@@ -409,6 +418,7 @@
         <tr><td>ชำระโดย</td><td class="num">${method}</td></tr>
         ${sale.method === 'cash' ? `<tr><td>รับเงิน</td><td class="num">${fmt(sale.received)}</td></tr><tr><td>เงินทอน</td><td class="num">${fmt(sale.change)}</td></tr>` : ''}
       </table>
+      ${sale.note ? `<div class="r-note">หมายเหตุ: ${esc(sale.note)}</div>` : ''}
       <hr>
       <div class="r-center r-muted">${esc(settings.receiptFooter || '')}</div>`;
   }
@@ -471,6 +481,7 @@
         <div>
           <div class="sale-no">${esc(s.no)}${s.voided ? '<span class="tag">ยกเลิก</span>' : ''}</div>
           <div class="sale-meta">${esc(fmtDateTime(s.at))} · ${s.items.reduce((n, i) => n + i.qty, 0)} รายการ · ${esc(s.items.map((i) => i.name).join(', '))}</div>
+          ${s.note ? `<div class="sale-note">📝 ${esc(s.note)}</div>` : ''}
         </div>
         <div>
           <div class="sale-total">${fmt(s.total)}</div>
@@ -490,10 +501,11 @@
     const range = $('#historyRange').value;
     const list = sales.filter(rangeFilter(range)).sort((a, b) => (a.at < b.at ? -1 : 1));
     const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const rows = [['เลขที่บิล', 'วันเวลา', 'รายการ', 'ยอดรวม', 'ส่วนลด', 'สุทธิ', 'วิธีชำระ', 'รับเงิน', 'เงินทอน', 'สถานะ']];
+    const rows = [['เลขที่บิล', 'วันเวลา', 'รายการ', 'ยอดรวม', 'ส่วนลด', 'สุทธิ', 'วิธีชำระ', 'รับเงิน', 'เงินทอน', 'สถานะ', 'หมายเหตุ']];
     list.forEach((s) => rows.push([
       s.no, new Date(s.at).toLocaleString('th-TH'), s.items.map((i) => `${i.name} x${i.qty}`).join('; '),
       s.subtotal, s.discount, s.total, s.method === 'cash' ? 'เงินสด' : 'พร้อมเพย์', s.received, s.change, s.voided ? 'ยกเลิก' : 'ปกติ',
+      s.note || '',
     ]));
     const csv = '\uFEFF' + rows.map((r) => r.map(q).join(',')).join('\r\n');
     download(`sales-${range}-${dateKey(new Date())}.csv`, csv, 'text/csv;charset=utf-8');
